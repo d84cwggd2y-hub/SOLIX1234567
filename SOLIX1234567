@@ -1,0 +1,133 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local UIS = game:GetService("UserInputService")
+
+-- ===== SCREEN GUI =====
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "SOLIXScriptsGUI"
+screenGui.Parent = playerGui
+
+-- ===== MAIN FRAME =====
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 320, 0, 400)
+frame.Position = UDim2.new(0.5, -160, 0.5, -200)
+frame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+frame.BorderSizePixel = 0
+frame.Parent = screenGui
+
+-- Rounded edges
+local uicorner = Instance.new("UICorner")
+uicorner.CornerRadius = UDim.new(0, 15)
+uicorner.Parent = frame
+
+-- ===== DRAGGING =====
+local dragging, dragInput, dragStart, startPos
+local function update(input)
+	local delta = input.Position - dragStart
+	frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X,
+		startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+end
+frame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = frame.Position
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+frame.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+		dragInput = input
+	end
+end)
+UIS.InputChanged:Connect(function(input)
+	if input == dragInput and dragging then
+		update(input)
+	end
+end)
+
+-- ===== TITLE =====
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 40)
+title.Position = UDim2.new(0, 0, 0, 0)
+title.BackgroundColor3 = Color3.fromRGB(180, 50, 250)
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Text = "SOLIX SCRIPTS"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 22
+title.Parent = frame
+
+local titleCorner = Instance.new("UICorner")
+titleCorner.CornerRadius = UDim.new(0, 15)
+titleCorner.Parent = title
+
+-- ===== PLAYER LIST FUNCTION =====
+local function updatePlayerList()
+	-- clear old
+	for _, child in pairs(frame:GetChildren()) do
+		if child.Name == "PlayerLabel" or child.Name == "BlockButton" then
+			child:Destroy()
+		end
+	end
+
+	local y = 50
+	local maxPlayers = 7
+	local count = 0
+	for _, p in pairs(Players:GetPlayers()) do
+		if p ~= player then
+			count = count + 1
+			if count > maxPlayers then break end
+
+			-- Player name label
+			local nameLabel = Instance.new("TextLabel")
+			nameLabel.Name = "PlayerLabel"
+			nameLabel.Size = UDim2.new(0, 150, 0, 40)
+			nameLabel.Position = UDim2.new(0, 10, 0, y)
+			nameLabel.BackgroundColor3 = Color3.fromRGB(60, 180, 220)
+			nameLabel.TextColor3 = Color3.fromRGB(0, 0, 0)
+			nameLabel.Text = p.Name
+			nameLabel.Font = Enum.Font.GothamBold
+			nameLabel.TextSize = 18
+			nameLabel.Parent = frame
+
+			local nameCorner = Instance.new("UICorner")
+			nameCorner.CornerRadius = UDim.new(0, 10)
+			nameCorner.Parent = nameLabel
+
+			-- Block button
+			local blockButton = Instance.new("TextButton")
+			blockButton.Name = "BlockButton"
+			blockButton.Size = UDim2.new(0, 120, 0, 40)
+			blockButton.Position = UDim2.new(0, 170, 0, y)
+			blockButton.BackgroundColor3 = Color3.fromRGB(220, 50, 50)
+			blockButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+			blockButton.Text = "Block"
+			blockButton.Font = Enum.Font.GothamBold
+			blockButton.TextSize = 18
+			blockButton.Parent = frame
+
+			local blockCorner = Instance.new("UICorner")
+			blockCorner.CornerRadius = UDim.new(0, 10)
+			blockCorner.Parent = blockButton
+
+			-- Instant block function
+			blockButton.MouseButton1Click:Connect(function()
+				-- REPLACE THIS WITH YOUR GAME'S BLOCK LOGIC
+				-- Example placeholder:
+				print("Blocked "..p.Name)
+				-- Example: game.ReplicatedStorage.BlockRemote:FireServer(p)
+			end)
+
+			y = y + 50
+		end
+	end
+end
+
+updatePlayerList()
+Players.PlayerAdded:Connect(updatePlayerList)
+Players.PlayerRemoving:Connect(updatePlayerList)
